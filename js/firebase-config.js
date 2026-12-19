@@ -6,12 +6,12 @@
 // 未入力（プレースホルダのまま）の間は、サンプル表示のデモモードで動きます。
 // ============================================================
 export const firebaseConfig = {
-  apiKey: "ここに貼る（apiKey）",
-  authDomain: "ここに貼る（authDomain）",
-  projectId: "ここに貼る（projectId）",
-  storageBucket: "ここに貼る（storageBucket）",
-  messagingSenderId: "ここに貼る（messagingSenderId）",
-  appId: "ここに貼る（appId）",
+  apiKey: "AIzaSyBDo-8hXUbm5SUKO-QQRljpcYeBvUifaPI",
+  authDomain: "minatoku-skillshare.firebaseapp.com",
+  projectId: "minatoku-skillshare",
+  storageBucket: "minatoku-skillshare.firebasestorage.app",
+  messagingSenderId: "915064856629",
+  appId: "1:915064856629:web:18bb28c9c2b5d52151d17c",
 };
 
 // Cloud Functions のリージョン（functions/index.js の region と合わせる）
