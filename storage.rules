@@ -1,0 +1,30 @@
+rules_version = '2';
+
+// 港区のできる人！ Storage セキュリティルール
+// 方針:
+// - 投稿画像（post-images/）は読み取り公開。
+// - アップロードは Cloud Functions（Admin SDK）経由のみ。クライアント直接書き込み禁止。
+// - 管理人の直接アップロードは緊急用に、2MB以下・画像種別を検証して許可する。
+// ADMIN_EMAILS は functions/index.js / js/firebase-config.js と同じ内容にすること。
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email in ["empathy550@gmail.com"];
+    }
+
+    match /post-images/{fileName} {
+      allow read: if true;
+      allow write: if isAdmin()
+        && request.resource.size <= 2 * 1024 * 1024
+        && request.resource.contentType in ["image/jpeg", "image/png", "image/webp"];
+      allow delete: if isAdmin();
+    }
+
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

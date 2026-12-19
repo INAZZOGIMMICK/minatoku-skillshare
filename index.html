@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>港区のできる人！｜大阪港区の人とスキルのタウンページ</title>
+<meta name="description" content="大阪市港区の区民同士が、スキルや習い事をシェアし合う掲示板。店より人にフォーカスした、港区のタウンページです。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='46' fill='%23e63946'/%3E%3Ctext x='50' y='68' font-size='52' font-weight='900' fill='white' text-anchor='middle' font-family='sans-serif'%3E港%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800;900&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">
+{
+  "imports": {
+    "firebase/app": "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js",
+    "firebase/firestore": "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js",
+    "firebase/auth": "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js",
+    "firebase/functions": "https://www.gstatic.com/firebasejs/10.12.2/firebase-functions.js",
+    "firebase/app-check": "https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check.js"
+  }
+}
+</script>
+</head>
+<body>
+<div class="sky-decor" aria-hidden="true">
+  <span class="cloud cloud-1"></span>
+  <span class="cloud cloud-2"></span>
+  <span class="cloud cloud-3"></span>
+</div>
+
+<header class="site-header">
+  <p class="top-pill">大阪港区の人とスキルのタウンページ</p>
+  <div class="header-actions">
+    <button type="button" class="btn btn-ghost" data-open-rules>投稿規約</button>
+    <button type="button" class="btn btn-ghost" data-open-inquiry>管理人への問い合わせ</button>
+    <button type="button" class="btn btn-admin" id="admin-notify-btn" hidden>
+      管理人への通知 <span class="admin-badge" id="admin-badge" hidden>0</span>
+    </button>
+  </div>
+</header>
+
+<main class="container">
+  <section class="hero">
+    <div class="hero-card">
+      <img src="assets/hero.webp" alt="港区の区民同士が助け合うイラスト" class="hero-img">
+      <h1 class="hero-title">港区のできる人！</h1>
+      <svg class="seagull" viewBox="0 0 120 60" aria-hidden="true">
+        <path d="M4 38 Q30 8 58 34 Q86 8 116 30 Q88 22 62 44 Q34 24 4 38 Z" fill="#ffffff"/>
+        <circle cx="62" cy="40" r="4" fill="#07304f"/>
+        <path d="M66 40 L80 44 L66 47 Z" fill="#ffb703"/>
+      </svg>
+    </div>
+    <p class="hero-lead">店より、人。港区に住む「できる人」とつながる掲示板です。<br>
+    連絡は各投稿のSNS・ホームページからどうぞ（このサイト内にメッセージ・決済機能はありません）。</p>
+    <p class="demo-banner" id="demo-banner" hidden>現在デモ表示中です（サンプル投稿のみ表示。投稿機能は準備中）</p>
+  </section>
+
+  <nav class="tabs" role="tablist" aria-label="掲示板の切り替え">
+    <button type="button" role="tab" class="tab is-active" id="tab-skill" data-tab="skill" aria-selected="true">スキルシェア</button>
+    <button type="button" role="tab" class="tab" id="tab-lesson" data-tab="lesson" aria-selected="false">習い事シェア</button>
+  </nav>
+
+  <div class="search-row">
+    <label class="search-box">
+      <span class="search-icon" aria-hidden="true">🔍</span>
+      <input type="search" id="search-input" placeholder="キーワードで探す（例：修理、ピアノ）" autocomplete="off">
+    </label>
+  </div>
+
+  <div class="category-row" id="category-row" aria-label="カテゴリー絞り込み"></div>
+
+  <section class="carousel-section" id="carousel-section" aria-label="新着投稿">
+    <h2 class="section-title"><span class="section-title-badge">新着</span></h2>
+    <div class="carousel-viewport" id="carousel-viewport">
+      <div class="carousel-track" id="carousel-track"></div>
+    </div>
+  </section>
+
+  <section aria-label="投稿一覧">
+    <div class="tile-grid" id="tile-grid"></div>
+    <div class="empty-state" id="empty-state" hidden>
+      <p>条件に合う投稿がありません。</p>
+      <button type="button" class="btn btn-primary" id="clear-filter-btn">絞り込みをクリア</button>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <p class="footer-title">港区のできる人！</p>
+    <p class="footer-text">大阪港区の人とスキルのタウンページ<br>連絡・契約・お支払いは当事者同士でお願いします。</p>
+    <div class="footer-actions">
+      <button type="button" class="btn btn-footer" data-open-rules>投稿規約</button>
+      <button type="button" class="btn btn-footer" data-open-inquiry>管理人への問い合わせ</button>
+      <button type="button" class="btn btn-footer" id="admin-login-btn">管理人ログイン</button>
+    </div>
+    <p class="footer-note" id="admin-status"></p>
+  </div>
+</footer>
+
+<button type="button" class="fab" id="fab" aria-label="投稿する">＋</button>
+
+<div class="sheet-backdrop" id="sheet-backdrop" hidden></div>
+
+<!-- 詳細シート -->
+<section class="sheet" id="detail-sheet" hidden aria-label="投稿の詳細">
+  <button type="button" class="sheet-close" data-close-sheet aria-label="閉じる">✕</button>
+  <div id="detail-content"></div>
+</section>
+
+<!-- 投稿・編集シート -->
+<section class="sheet" id="post-sheet" hidden aria-label="投稿フォーム">
+  <button type="button" class="sheet-close" data-close-sheet aria-label="閉じる">✕</button>
+  <h2 class="sheet-title" id="post-form-title">投稿する</h2>
+  <p class="form-type-badge" id="post-form-type"></p>
+  <form id="post-form" novalidate>
+    <input type="text" name="website2" class="honeypot" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <label class="field"><span>お名前（表示名）*</span>
+      <input type="text" name="name" maxlength="40" required placeholder="例：港区のたろう">
+    </label>
+    <label class="field"><span id="title-label">スキルのタイトル *</span>
+      <input type="text" name="title" maxlength="60" required placeholder="例：自転車のパンク修理します">
+    </label>
+    <label class="field"><span>カテゴリー *</span>
+      <select name="category" id="category-select" required></select>
+    </label>
+    <label class="field"><span>内容 *</span>
+      <textarea name="content" rows="5" maxlength="2000" required placeholder="できること、対応エリア、所要時間などを書いてください"></textarea>
+    </label>
+    <div class="field">
+      <span class="field-label">サムネイル画像（正方形に自動で切り取ります）</span>
+      <input type="file" id="image-input" accept="image/jpeg,image/png,image/webp">
+      <img id="image-preview" class="image-preview" alt="サムネイルプレビュー" hidden>
+    </div>
+
+    <div id="lesson-fields" hidden>
+      <label class="field"><span>1回あたりの時間（分）</span>
+        <input type="number" name="durationMin" min="5" max="600" step="5" placeholder="例：45">
+      </label>
+      <fieldset class="field">
+        <legend>料金の形 *</legend>
+        <label class="radio"><input type="radio" name="billingType" value="single"> 単発払い</label>
+        <label class="radio"><input type="radio" name="billingType" value="monthly"> 月謝</label>
+      </fieldset>
+      <label class="field" id="sessions-field" hidden><span>月何回通えますか</span>
+        <input type="number" name="sessionsPerMonth" min="1" max="31" placeholder="例：4">
+      </label>
+    </div>
+
+    <fieldset class="field">
+      <legend>料金 *</legend>
+      <label class="radio"><input type="radio" name="priceType" value="amount" checked> 金額を指定する</label>
+      <label class="radio"><input type="radio" name="priceType" value="consult"> 要相談</label>
+      <label class="field" id="price-field"><span id="price-label">金額（円）</span>
+        <input type="number" name="price" min="0" max="10000000" step="10" placeholder="例：3000">
+      </label>
+    </fieldset>
+
+    <label class="field"><span>SNS／ホームページURL *</span>
+      <input type="url" name="linkUrl" maxlength="500" required placeholder="https://…">
+      <small>連絡はこのリンク先で受け付けます。https:// から始まるURLを入れてください。</small>
+    </label>
+
+    <fieldset class="field">
+      <legend>対応できる支払い方法（表示のみ・決済機能はありません）</legend>
+      <div class="checkbox-grid" id="payment-methods"></div>
+      <label class="field" id="payment-other-field" hidden><span>その他の支払い方法</span>
+        <input type="text" name="paymentOther" maxlength="60" placeholder="例：交通系IC">
+      </label>
+    </fieldset>
+
+    <label class="agree">
+      <input type="checkbox" name="agree" id="agree-checkbox">
+      <span>投稿規約に同意します</span>
+    </label>
+    <button type="button" class="link-btn" data-open-rules>投稿規約を読む</button>
+
+    <p class="form-error" id="post-form-error" role="alert"></p>
+    <button type="submit" class="btn btn-primary btn-submit" id="post-submit-btn">投稿する</button>
+  </form>
+</section>
+
+<!-- カテゴリーシート -->
+<section class="sheet" id="category-sheet" hidden aria-label="カテゴリー一覧">
+  <button type="button" class="sheet-close" data-close-sheet aria-label="閉じる">✕</button>
+  <h2 class="sheet-title">カテゴリー</h2>
+  <div class="category-sheet-list" id="category-sheet-list"></div>
+</section>
+
+<!-- 投稿規約シート -->
+<section class="sheet" id="rules-sheet" hidden aria-label="投稿規約">
+  <button type="button" class="sheet-close" data-close-sheet aria-label="閉じる">✕</button>
+  <h2 class="sheet-title">投稿規約</h2>
+  <div class="rules-body">
+    <p>この掲示板は、大阪市港区に住む人が、自分のスキルや習い事をシェアするための場所です。お店の宣伝ではなく、「人」にフォーカスした投稿をお願いします。</p>
+    <ul>
+      <li>このサイト内にメッセージ機能・決済機能はありません。連絡・契約・お支払いは、投稿のリンク先を通じて当事者同士で行ってください。</li>
+      <li>管理人は、投稿内容の正確さや取引の結果を保証しません。トラブルは当事者間で解決してください。</li>
+    </ul>
+    <h3>禁止事項</h3>
+    <ul>
+      <li>違法行為・犯罪・詐欺に関わる投稿</li>
+      <li>虚偽の情報の投稿</li>
+      <li>他人へのなりすまし</li>
+      <li>他人の個人情報・画像の無断使用</li>
+      <li>差別・誹謗中傷・脅迫・ハラスメント</li>
+      <li>性的サービスの提供、出会い目的の投稿、未成年に関する不適切な内容</li>
+      <li>危険物・医薬品の販売や提供</li>
+      <li>資格が必要な業務（医療・法律など）を無資格で提供すること</li>
+      <li>投資勧誘、マルチ商法、儲け話の勧誘</li>
+      <li>スパム、同一内容の繰り返し投稿</li>
+      <li>著作権を侵害する画像・文章の使用</li>
+      <li>その他、公序良俗に反する内容</li>
+    </ul>
+    <p>規約に違反する投稿は、管理人の判断で削除・停止することがあります。本規約は必要に応じて変更することがあります。</p>
+  </div>
+</section>
+
+<!-- 問い合わせシート -->
+<section class="sheet" id="inquiry-sheet" hidden aria-label="管理人への問い合わせ">
+  <button type="button" class="sheet-close" data-close-sheet aria-label="閉じる">✕</button>
+  <h2 class="sheet-title">管理人への問い合わせ</h2>
+  <form id="inquiry-form" novalidate>
+    <input type="text" name="website2" class="honeypot" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <label class="field"><span>お名前 *</span>
+      <input type="text" name="name" maxlength="40" required>
+    </label>
+    <label class="field"><span>返信先（SNSアカウントやメールアドレス）*</span>
+      <input type="text" name="replyTo" maxlength="200" required placeholder="例：Instagram @xxxx">
+    </label>
+    <label class="field"><span>種別 *</span>
+      <select name="kind" required>
+        <option value="投稿について">投稿について</option>
+        <option value="削除について">削除について</option>
+        <option value="規約違反の報告">規約違反の報告</option>
+        <option value="その他">その他</option>
+      </select>
+    </label>
+    <label class="field"><span>本文 *</span>
+      <textarea name="body" rows="6" maxlength="2000" required></textarea>
+    </label>
+    <p class="form-error" id="inquiry-form-error" role="alert"></p>
+    <button type="submit" class="btn btn-primary btn-submit">送信する</button>
+  </form>
+</section>
+
+<!-- 管理人シート -->
+<section class="sheet" id="admin-sheet" hidden aria-label="管理人への通知">
+  <button type="button" class="sheet-close" data-close-sheet aria-label="閉じる">✕</button>
+  <h2 class="sheet-title">管理人への通知</h2>
+  <div class="admin-tools">
+    <button type="button" class="btn btn-primary" id="seed-samples-btn">サンプル投稿を投入</button>
+    <button type="button" class="btn btn-ghost-dark" id="admin-reload-btn">再読み込み</button>
+    <button type="button" class="btn btn-ghost-dark" id="admin-logout-btn">ログアウト</button>
+  </div>
+  <p class="form-error" id="admin-error" role="alert"></p>
+  <h3 class="admin-heading">削除申請</h3>
+  <div id="admin-deletion-list"></div>
+  <h3 class="admin-heading">問い合わせ</h3>
+  <div id="admin-inquiry-list"></div>
+</section>
+
+<!-- パスコード表示シート -->
+<section class="sheet" id="passcode-sheet" hidden aria-label="管理用パスコード">
+  <button type="button" class="sheet-close" data-close-sheet aria-label="閉じる">✕</button>
+  <h2 class="sheet-title">投稿が完了しました</h2>
+  <p>あなたの投稿の<strong>管理用パスコード</strong>です。編集・削除のときに必要になります。この画面でしか表示されませんので、必ずメモしてください。</p>
+  <p class="passcode-box" id="passcode-value"></p>
+  <button type="button" class="btn btn-primary btn-submit" id="passcode-copy-btn">パスコードをコピー</button>
+  <p class="passcode-note">パスコードを忘れた場合は、投稿詳細の「削除申請」から申請してください。管理人が投稿のSNSへ削除用パスキーをお送りします。</p>
+</section>
+
+<div class="toast" id="toast" hidden role="status"></div>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

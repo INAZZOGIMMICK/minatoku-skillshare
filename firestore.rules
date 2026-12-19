@@ -1,0 +1,72 @@
+rules_version = '2';
+
+// 港区のできる人！ Firestore セキュリティルール
+// 方針:
+// - posts は読み取りのみ公開。書き込みは Cloud Functions（Admin SDK）経由のみ。
+// - inquiries / deletionRequests / private はクライアントから一切読み書きできない。
+// - 管理人の直接書き込みは緊急用に、検証を通る場合のみ許可する。
+// ADMIN_EMAILS は functions/index.js / js/firebase-config.js と同じ内容にすること。
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email in ["empathy550@gmail.com"];
+    }
+
+    function isValidCategory(type, category) {
+      return (type == "skill" && category in [
+          "家具の組み立て", "DIY・修理", "チラシデザイン", "サムネイルデザイン", "名刺デザイン",
+          "その他デザイン", "動画・写真", "Web・IT", "ライティング・翻訳", "家事・暮らし",
+          "料理・お菓子", "美容・健康", "子育て・介護サポート", "運搬・力仕事", "その他"])
+        || (type == "lesson" && category in [
+          "音楽", "語学", "ダンス", "スポーツ・運動", "ヨガ・ピラティス", "料理・お菓子",
+          "絵画・工作", "書道・習字", "手芸・ハンドメイド", "プログラミング・パソコン",
+          "学習・受験", "写真・動画", "その他"]);
+    }
+
+    function isValidPost(d) {
+      return d.type in ["skill", "lesson"]
+        && d.name is string && d.name.size() >= 1 && d.name.size() <= 40
+        && d.title is string && d.title.size() >= 1 && d.title.size() <= 60
+        && d.content is string && d.content.size() >= 1 && d.content.size() <= 2000
+        && isValidCategory(d.type, d.category)
+        && d.linkUrl is string && d.linkUrl.size() <= 500
+        && d.linkUrl.matches("^https://[^/]+\\.[^/]+(/.*)?$")
+        && d.priceType in ["amount", "consult"]
+        && (d.priceType == "consult" && d.price == null
+            || d.price is int && d.price >= 0 && d.price <= 10000000)
+        && d.paymentMethods is list && d.paymentMethods.size() <= 6
+        && d.paymentOther is string && d.paymentOther.size() <= 60
+        && d.imageUrl is string && d.imageUrl.size() <= 1000
+        && d.deletionPending is bool
+        && (d.type == "skill"
+            || (d.billingType in ["single", "monthly"]
+                && (d.durationMin == null || (d.durationMin is int && d.durationMin >= 5 && d.durationMin <= 600))
+                && (d.sessionsPerMonth == null || (d.sessionsPerMonth is int && d.sessionsPerMonth >= 1 && d.sessionsPerMonth <= 31))));
+    }
+
+    match /posts/{postId} {
+      allow read: if true;
+      // 通常の書き込みは Functions 経由のみ。管理人の直接操作は検証を通る場合だけ。
+      allow create, update: if isAdmin() && isValidPost(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    // 以下はすべて Functions 経由のみ（クライアント直接アクセス禁止）
+    match /inquiries/{id} {
+      allow read, write: if false;
+    }
+    match /deletionRequests/{id} {
+      allow read, write: if false;
+    }
+    // パスコード／パスキーのハッシュ・暗号文・レート制限記録。完全非公開。
+    match /private/{id} {
+      allow read, write: if false;
+    }
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

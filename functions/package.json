@@ -1,0 +1,1 @@
+{"dependencies":{"firebase-admin":"^12.0.0","firebase-functions":"^5.0.0"},"description":"港区のできる人！（スキルシェア／習い事シェア掲示板）Cloud Functions","engines":{"node":"20"},"main":"index.js","name":"minatoku-skillshare-functions","private":true,"scripts":{"deploy":"firebase deploy --only functions","logs":"firebase functions:log","serve":"firebase emulators:start --only functions"}}
